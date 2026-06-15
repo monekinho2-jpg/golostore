@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoloStore — Camisolas de Futebol Oficiais</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,sans-serif;background:#f8f7f4;color:#1a1a2e;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+
+/* Announcement bar */
+.announce{background:#1a1a2e;color:#e8e8e8;text-align:center;padding:10px;font-size:13px;font-weight:500;letter-spacing:.5px}
+.announce strong{color:#fff}
+
+/* Header */
+header{background:rgba(255,255,255,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,0,0,.06);position:sticky;top:0;z-index:100}
+.header-inner{max-width:1200px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:24px;font-weight:900;letter-spacing:-1px}
+.logo span{color:#e63946}
+.logo small{font-size:11px;font-weight:400;color:#888;letter-spacing:0;margin-left:4px}
+nav{display:flex;gap:8px}
+nav a{padding:6px 16px;font-size:13px;font-weight:600;color:#555;border-radius:20px;transition:.2s}
+nav a:hover{background:#f0f0f0;color:#1a1a2e}
+.cart-btn{background:none;border:2px solid #1a1a2e;border-radius:30px;padding:7px 20px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.2s;font-family:inherit}
+.cart-btn:hover{background:#1a1a2e;color:#fff}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px}
+.hamburger span{width:24px;height:2.5px;background:#1a1a2e;border-radius:3px;transition:.3s}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);color:#fff;padding:100px 24px;text-align:center;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;top:-30%;right:-20%;width:500px;height:500px;background:radial-gradient(circle,rgba(230,57,70,.12) 0%,transparent 70%);border-radius:50%}
+.hero::before{content:'';position:absolute;bottom:-20%;left:-10%;width:400px;height:400px;background:radial-gradient(circle,rgba(201,168,76,.08) 0%,transparent 70%);border-radius:50%}
+.hero h1{font-size:52px;font-weight:900;margin-bottom:16px;position:relative}
+.hero h1 span{color:#e63946}
+.hero p{font-size:18px;color:rgba(255,255,255,.6);max-width:560px;margin:0 auto 32px;line-height:1.6;position:relative}
+.hero .cta{display:inline-block;background:#e63946;color:#fff;padding:16px 44px;border-radius:30px;font-weight:700;font-size:16px;transition:.3s;position:relative}
+.hero .cta:hover{background:#c1121f;transform:translateY(-2px);box-shadow:0 8px 24px rgba(230,57,70,.3)}
+.hero .badges{display:flex;gap:24px;justify-content:center;margin-top:36px;position:relative}
+.hero .badges span{font-size:13px;color:rgba(255,255,255,.5)}
+.hero .badges strong{color:#fff;display:block;font-size:16px;margin-bottom:2px}
+
+/* Server status */
+.top-bar{max-width:1200px;margin:24px auto 0;padding:0 24px;display:flex;justify-content:flex-end;align-items:center;gap:12px}
+#serverStatus{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600}
+#serverStatus.online{background:#e8f5e9;color:#2e7d32}
+#serverStatus.offline{background:#fbe9e7;color:#c62828}
+#serverAlert{display:none;max-width:1200px;margin:12px auto 0;padding:0 24px}
+#serverAlert>div{background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:12px 18px;font-size:13px;color:#856404;display:flex;align-items:center;gap:8px}
+
+/* Products */
+.products{max-width:1200px;margin:40px auto 80px;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:28px}
+.product{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.04);transition:.35s cubic-bezier(.25,.46,.45,.94);position:relative;cursor:default}
+.product:hover{transform:translateY(-6px);box-shadow:0 12px 40px rgba(0,0,0,.1)}
+.product-img{width:100%;height:290px;object-fit:cover;display:block;background:#f0f0f0;transition:.4s}
+.product:hover .product-img{transform:scale(1.03)}
+.product-info{padding:18px 20px 22px}
+.product-badge{display:inline-block;background:#e63946;color:#fff;font-size:10px;font-weight:700;padding:3px 12px;border-radius:12px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.product h3{font-size:17px;font-weight:800;margin-bottom:3px}
+.product .league{font-size:13px;color:#888;margin-bottom:10px;font-weight:500}
+.size-selector{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0 14px}
+.size-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid #ddd;background:#fff;font-size:11px;font-weight:700;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;color:#555;font-family:inherit}
+.size-btn:hover{border-color:#1a1a2e;color:#1a1a2e}
+.size-btn.active{background:#1a1a2e;border-color:#1a1a2e;color:#fff}
+.product-bottom{display:flex;align-items:center;justify-content:space-between}
+.price{font-size:22px;font-weight:800;color:#1a1a2e}
+.price .old{font-size:14px;color:#aaa;text-decoration:line-through;margin-right:8px;font-weight:400}
+.add-cart{background:#1a1a2e;color:#fff;border:none;padding:9px 22px;border-radius:20px;font-weight:700;font-size:13px;cursor:pointer;transition:.2s;font-family:inherit}
+.add-cart:hover{background:#e63946}
+.add-cart:disabled{background:#ccc;cursor:not-allowed}
+
+/* Cart sidebar */
+.cart-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);z-index:200;backdrop-filter:blur(4px)}
+.cart-overlay.open{display:block}
+.cart-sidebar{position:fixed;top:0;right:-420px;width:400px;max-width:100%;height:100%;background:#fff;z-index:201;transition:.35s cubic-bezier(.25,.46,.45,.94);display:flex;flex-direction:column;box-shadow:-4px 0 24px rgba(0,0,0,.08)}
+.cart-sidebar.open{right:0}
+.cart-header{display:flex;justify-content:space-between;align-items:center;padding:22px 24px;border-bottom:1px solid #f0f0f0}
+.cart-header h2{font-size:18px;font-weight:800}
+.cart-close{background:none;border:none;font-size:26px;cursor:pointer;color:#888;padding:4px;line-height:1}
+.cart-items{flex:1;overflow-y:auto;padding:16px 24px}
+.cart-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #f5f5f5;align-items:center}
+.cart-item-img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#f0f0f0;flex-shrink:0}
+.cart-item-info{flex:1;min-width:0}
+.cart-item-info h4{font-size:14px;font-weight:700;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cart-item-info .size-tag{font-size:12px;color:#e63946;font-weight:600}
+.cart-item-qty{display:flex;align-items:center;gap:8px;margin-top:6px}
+.cart-item-qty button{width:26px;height:26px;border-radius:50%;border:1px solid #ddd;background:#fff;cursor:pointer;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;color:#555;font-family:inherit}
+.cart-item-qty span{font-weight:700;min-width:20px;text-align:center;font-size:14px}
+.cart-item-price{font-weight:800;color:#1a1a2e;min-width:65px;text-align:right;font-size:14px}
+.cart-item-remove{background:none;border:none;color:#ccc;font-size:20px;cursor:pointer;padding:4px;transition:.2s}
+.cart-item-remove:hover{color:#e63946}
+.cart-footer{border-top:1px solid #f0f0f0;padding:20px 24px}
+.cart-total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin-bottom:16px}
+.checkout-btn{width:100%;padding:15px;background:#1a1a2e;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s;font-family:inherit}
+.checkout-btn:hover{background:#e63946}
+.cart-empty{text-align:center;padding:80px 20px;color:#aaa}
+.cart-empty p{font-size:15px;margin-top:8px;font-weight:500}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1a2e;color:#fff;padding:14px 32px;border-radius:30px;font-weight:600;font-size:14px;z-index:500;opacity:0;transition:.35s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Checkout modal */
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:300;justify-content:center;align-items:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px;width:540px;max-width:95%;max-height:90vh;overflow-y:auto;padding:36px;box-shadow:0 24px 80px rgba(0,0,0,.2);animation:modalIn .3s ease}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal h2{font-size:22px;font-weight:800;margin-bottom:24px}
+.modal .close-modal{float:right;background:none;border:none;font-size:24px;cursor:pointer;color:#888;padding:0;line-height:1}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:13px;font-weight:600;color:#555;margin-bottom:6px}
+.form-group input{width:100%;padding:12px 16px;border:1.5px solid #e0e0e0;border-radius:10px;font-size:14px;font-family:inherit;transition:.2s;background:#fafafa}
+.form-group input:focus{outline:none;border-color:#1a1a2e;background:#fff;box-shadow:0 0 0 3px rgba(26,26,46,.08)}
+.form-group input.error{border-color:#e63946;background:#fff5f5}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.section-title{font-size:15px;font-weight:700;margin:20px 0 14px;padding-bottom:8px;border-bottom:1px solid #f0f0f0}
+.payment-options{display:flex;gap:12px;margin:0 0 20px}
+.payment-option{flex:1;padding:16px;border:2px solid #e0e0e0;border-radius:12px;text-align:center;cursor:pointer;transition:.2s;font-weight:700;font-size:14px;background:#fff}
+.payment-option:hover{border-color:#1a1a2e;background:#f8f8ff}
+.payment-option.active{border-color:#1a1a2e;background:#f0f4ff}
+.payment-option div{font-size:28px;margin-bottom:4px}
+.order-summary{background:#f8f7f4;border-radius:12px;padding:18px;margin:16px 0 20px;font-size:14px}
+.order-summary .line{display:flex;justify-content:space-between;padding:5px 0}
+.order-summary .total-line{font-weight:800;font-size:16px;border-top:1px solid #ddd;padding-top:10px;margin-top:8px}
+.submit-order{width:100%;padding:16px;background:#1a1a2e;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:.2s;font-family:inherit}
+.submit-order:hover{background:#e63946}
+
+/* Features */
+.features{max-width:1200px;margin:0 auto 60px;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+.feature{text-align:center;padding:32px 20px;background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.03)}
+.feature .icon{font-size:36px;margin-bottom:12px}
+.feature h4{font-size:16px;font-weight:700;margin-bottom:6px}
+.feature p{font-size:13px;color:#888;line-height:1.5}
+
+/* Footer */
+footer{background:#1a1a2e;color:#888;text-align:center;padding:40px 24px;font-size:13px;line-height:1.8}
+footer strong{color:#fff}
+
+@media(max-width:768px){
+  nav{display:none}
+  nav.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;width:100%;background:#fff;padding:16px 24px;box-shadow:0 4px 12px rgba(0,0,0,.06);gap:4px}
+  .hamburger{display:flex}
+  .hero h1{font-size:34px}
+  .hero p{font-size:15px}
+  .hero .badges{gap:16px;flex-wrap:wrap}
+  .products{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+  .product-img{height:200px}
+  .size-btn{width:32px;height:32px;font-size:10px}
+  .cart-sidebar{width:100%;right:-100%}
+  .form-row{grid-template-columns:1fr}
+  .modal{padding:24px}
+  .features{grid-template-columns:1fr 1fr}
+}
+
+@media(max-width:480px){
+  .products{grid-template-columns:1fr 1fr;gap:12px}
+  .product-img{height:170px}
+  .product-info{padding:12px 14px 16px}
+  .product h3{font-size:14px}
+  .price{font-size:18px}
+  .add-cart{padding:7px 14px;font-size:12px}
+  .size-btn{width:28px;height:28px;font-size:9px}
+  .features{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="announce">🚚 <strong>ENVIO GRÁTIS</strong> PARA TODO O TERRITÓRIO NACIONAL • +351 800 123 456</div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">Golo<small>Store</small></div>
+    <button class="hamburger" onclick="document.querySelector('nav').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </button>
+    <nav>
+      <a href="#">Início</a>
+      <a href="#">Clubes</a>
+      <a href="#">Novidades</a>
+      <a href="#">Contactos</a>
+    </nav>
+    <button class="cart-btn" onclick="openCart()">🛒 <span id="cartCount">0</span></button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Veste a <span>Paixão</span></h1>
+  <p>As camisolas oficiais dos 4 grandes clubes portugueses. Qualidade autêntica, entrega rápida em todo o país.</p>
+  <a href="#products" class="cta">🛍️ Ver Coleção</a>
+  <div class="badges">
+    <div><strong>+1000</strong><span>Encomendas</span></div>
+    <div><strong>4.9</strong><span>Classificação</span></div>
+    <div><strong>24h</strong><span>Entrega</span></div>
+  </div>
+</section>
+
+<div class="top-bar">
+  <span id="serverStatus" class="offline">🔴 Servidor off</span>
+  <span style="font-size:12px;color:#888" id="orderCount"></span>
+</div>
+<div id="serverAlert"><div>ℹ️ Para registo automático das encomendas, execute <strong>iniciar_servidor.bat</strong> e aceda a <strong>http://localhost:8080</strong></div></div>
+
+<div class="products" id="products"></div>
+
+<section class="features">
+  <div class="feature"><div class="icon">🇵🇹</div><h4>Clubes Nacionais</h4><p>Os 4 grandes clubes portugueses com as camisolas oficiais</p></div>
+  <div class="feature"><div class="icon">✅</div><h4>Qualidade Garantida</h4><p>Camisolas oficiais licenciadas com certificado de autenticidade</p></div>
+  <div class="feature"><div class="icon">📦</div><h4>Entrega Rápida</h4><p>Envio para todo o país em 24h/48h com tracking incluído</p></div>
+  <div class="feature"><div class="icon">💳</div><h4>Pagamento Seguro</h4><p>MB WAY ou Transferência por Referência</p></div>
+</section>
+
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h2>🛒 Carrinho</h2>
+    <button class="cart-close" onclick="closeCart()">&times;</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">🛍️ <p>O seu carrinho está vazio</p></div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">0,00 €</span></div>
+    <button class="checkout-btn" onclick="openCheckout()">Finalizar Encomenda</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal">
+    <button class="close-modal" onclick="closeCheckout()">&times;</button>
+    <h2>Finalizar Encomenda</h2>
+
+    <div class="section-title">📋 Dados Pessoais</div>
+    <div class="form-group">
+      <label>Nome Completo *</label>
+      <input type="text" id="cfNome" placeholder="Ex.: João Silva Santos">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Telemóvel *</label>
+        <input type="tel" id="cfContacto" placeholder="Ex.: 912345678">
+      </div>
+      <div class="form-group">
+        <label>E-mail *</label>
+        <input type="email" id="cfEmail" placeholder="Ex.: joao@email.com">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Morada *</label>
+      <input type="text" id="cfMorada" placeholder="Ex.: Rua das Flores, n.º 123">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Código Postal *</label>
+        <input type="text" id="cfCodigoPostal" placeholder="Ex.: 4000-000">
+      </div>
+      <div class="form-group">
+        <label>Localidade *</label>
+        <input type="text" id="cfLocalidade" placeholder="Ex.: Porto">
+      </div>
+    </div>
+
+    <div class="section-title">💳 Método de Pagamento</div>
+    <div class="payment-options">
+      <div class="payment-option active" data-payment="mbway" onclick="selectPayment('mbway')">
+        <div>📱</div>MB WAY
+      </div>
+      <div class="payment-option" data-payment="transferencia" onclick="selectPayment('transferencia')">
+        <div>🏦</div>Transferência
+      </div>
+    </div>
+
+    <div class="order-summary" id="orderSummary"></div>
+    <button class="submit-order" onclick="submitOrder()">✅ Confirmar Encomenda</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <p><strong>GoloStore</strong> &copy; 2026 — A tua loja de camisolas de futebol</p>
+  <p>geral@golostore.pt | +351 800 123 456</p>
+</footer>
+
+<script>
+const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? '' : '';
+const isLocal = !API && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+const sizes = ['XS','S','M','L','XL','XXL'];
+
+const products = [
+  { id:1, name:'FC Porto 25/26', league:'Liga Portugal', price:79.90, oldPrice:89.90, img:'https://placehold.co/400x500/1a3a5c/ffffff?text=FC+Porto', badge:'-11%' },
+  { id:2, name:'Sporting CP 25/26', league:'Liga Portugal', price:79.90, oldPrice:null, img:'https://placehold.co/400x500/006341/ffffff?text=Sporting', badge:'Novo' },
+  { id:3, name:'SL Benfica 25/26', league:'Liga Portugal', price:79.90, oldPrice:null, img:'https://placehold.co/400x500/e63946/ffffff?text=Benfica', badge:'Novo' },
+  { id:4, name:'SC Braga 25/26', league:'Liga Portugal', price:74.90, oldPrice:null, img:'https://placehold.co/400x500/8b0000/ffffff?text=SC+Braga', badge:null },
+];
+
+const selectedSizes={};
+let cart=[];
+let selectedPayment='mbway';
+
+async function checkServer(){
+  try{
+    const r=await fetch(`${API}/api/orders`,{method:'GET',signal:AbortSignal.timeout(2000)});
+    if(r.ok){
+      document.getElementById('serverStatus').className='online';
+      document.getElementById('serverStatus').textContent='🟢 Servidor ligado';
+      document.getElementById('serverAlert').style.display='none';
+      const d=await r.json();
+      document.getElementById('orderCount').textContent=d.length>0?`🧾 ${d.length} encomenda(s)`:'';
+    }
+  }catch{
+    document.getElementById('serverStatus').className='offline';
+    document.getElementById('serverStatus').textContent='🔴 Servidor off';
+    if(isLocal) document.getElementById('serverAlert').style.display='block';
+  }
+}
+
+function renderProducts(){
+  const c=document.getElementById('products');
+  c.innerHTML=products.map(p=>{
+    const has=!!selectedSizes[p.id];
+    return `<div class="product">
+      <img class="product-img" src="${p.img}" alt="${p.name}" loading="lazy">
+      <div class="product-info">
+        ${p.badge?`<span class="product-badge">${p.badge}</span>`:''}
+        <h3>${p.name}</h3>
+        <div class="league">${p.league}</div>
+        <div class="size-selector">
+          ${sizes.map(s=>`<button class="size-btn${selectedSizes[p.id]===s?' active':''}" onclick="selectSize(${p.id},'${s}')">${s}</button>`).join('')}
+        </div>
+        <div class="product-bottom">
+          <div class="price">${p.oldPrice?`<span class="old">${p.oldPrice.toFixed(2).replace('.',',')} €</span>`:''}${p.price.toFixed(2).replace('.',',')} €</div>
+          <button class="add-cart" onclick="addToCart(${p.id})" ${has?'':'disabled'}>Adicionar</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectSize(id,size){selectedSizes[id]=selectedSizes[id]===size?null:size;renderProducts()}
+
+function addToCart(id){
+  const p=products.find(x=>x.id===id);
+  const s=selectedSizes[id];
+  if(!s)return;
+  const k=`${id}-${s}`;
+  const e=cart.find(c=>c.cartKey===k);
+  if(e)e.qty++;else cart.push({...p,cartKey:k,size:s,qty:1});
+  updateCart();showToast(`${p.name} (${s}) adicionado`);
+}
+
+function removeFromCart(k){cart=cart.filter(c=>c.cartKey!==k);updateCart()}
+function changeQty(k,d){const i=cart.find(c=>c.cartKey===k);if(!i)return;i.qty+=d;if(i.qty<=0){removeFromCart(k);return}updateCart()}
+
+function updateCart(){
+  document.getElementById('cartCount').textContent=cart.reduce((a,c)=>a+c.qty,0);
+  const ci=document.getElementById('cartItems'),cf=document.getElementById('cartFooter');
+  if(!cart.length){ci.innerHTML='<div class="cart-empty">🛍️ <p>O seu carrinho está vazio</p></div>';cf.style.display='none';return}
+  cf.style.display='block';
+  ci.innerHTML=cart.map(c=>`
+    <div class="cart-item">
+      <img class="cart-item-img" src="${c.img}" alt="${c.name}">
+      <div class="cart-item-info">
+        <h4>${c.name}</h4>
+        <span class="size-tag">Tamanho: ${c.size}</span>
+        <div class="cart-item-qty">
+          <button onclick="changeQty('${c.cartKey}',-1)">−</button>
+          <span>${c.qty}</span>
+          <button onclick="changeQty('${c.cartKey}',1)">+</button>
+        </div>
+      </div>
+      <div class="cart-item-price">${(c.price*c.qty).toFixed(2).replace('.',',')} €</div>
+      <button class="cart-item-remove" onclick="removeFromCart('${c.cartKey}')">&times;</button>
+    </div>`).join('');
+  document.getElementById('cartTotal').textContent=cart.reduce((s,c)=>s+c.price*c.qty,0).toFixed(2).replace('.',',')+' €';
+}
+
+function openCart(){document.getElementById('cartOverlay').classList.add('open');document.getElementById('cartSidebar').classList.add('open')}
+function closeCart(){document.getElementById('cartOverlay').classList.remove('open');document.getElementById('cartSidebar').classList.remove('open')}
+
+function openCheckout(){
+  closeCart();
+  document.getElementById('checkoutModal').classList.add('open');
+  let h='<strong>Resumo da Encomenda</strong>';
+  cart.forEach(c=>{h+=`<div class="line"><span>${c.name} (${c.size}) x${c.qty}</span><span>${(c.price*c.qty).toFixed(2).replace('.',',')} €</span></div>`});
+  h+=`<div class="total-line line"><span>Total</span><span>${cart.reduce((s,c)=>s+c.price*c.qty,0).toFixed(2).replace('.',',')} €</span></div>`;
+  document.getElementById('orderSummary').innerHTML=h;
+}
+
+function closeCheckout(){document.getElementById('checkoutModal').classList.remove('open')}
+function selectPayment(m){selectedPayment=m;document.querySelectorAll('.payment-option').forEach(e=>e.classList.toggle('active',e.dataset.payment===m))}
+
+async function submitOrder(){
+  const n=document.getElementById('cfNome').value.trim();
+  const t=document.getElementById('cfContacto').value.trim();
+  const e=document.getElementById('cfEmail').value.trim();
+  const m=document.getElementById('cfMorada').value.trim();
+  const cp=document.getElementById('cfCodigoPostal').value.trim();
+  const l=document.getElementById('cfLocalidade').value.trim();
+  let v=true;
+  document.querySelectorAll('#checkoutModal input').forEach(i=>i.classList.remove('error'));
+  if(!n){document.getElementById('cfNome').classList.add('error');v=false}
+  if(!t){document.getElementById('cfContacto').classList.add('error');v=false}
+  if(!e){document.getElementById('cfEmail').classList.add('error');v=false}
+  if(!m){document.getElementById('cfMorada').classList.add('error');v=false}
+  if(!cp){document.getElementById('cfCodigoPostal').classList.add('error');v=false}
+  if(!l){document.getElementById('cfLocalidade').classList.add('error');v=false}
+  if(!v){showToast('Preencha todos os campos obrigatórios');return}
+
+  const agora=new Date();
+  const num=agora.getTime().toString().slice(-6);
+  const pay=selectedPayment==='mbway'?'MB WAY':'Transferência por Referência';
+  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+
+  if(isLocal && document.getElementById('serverStatus').className==='online'){
+    const body={grupo:'GoloStore',numEncomenda:num,nome:n,contacto:t,email:e,morada:m,codigoPostal:cp,localidade:l,payment:pay,total:total.toFixed(2).replace('.',','),items:cart.map(c=>({produto:c.name,tamanho:c.size,quantidade:c.qty,precoUnit:c.price.toFixed(2).replace('.',','),subtotal:(c.price*c.qty).toFixed(2).replace('.',',')}))};
+    try{
+      const r=await fetch(`${API}/api/order`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const result=await r.json();
+      if(result.success){
+        sendEmail(e,n,num,cart,total,pay);
+        showToast(`✅ Encomenda #${num} registada!`);
+        checkServer();cart=[];updateCart();closeCheckout();
+      }else showToast('Erro: '+result.message);
+    }catch(err){showToast('Erro de ligação: '+err.message)}
+  }else{
+    sendEmail(e,n,num,cart,total,pay);
+    notifyStore(n,t,e,m,cp,l,num,cart,total,pay);
+    showToast(`✅ Encomenda #${num} registada! Receberá confirmação por e-mail.`);
+    cart=[];updateCart();closeCheckout();
+  }
+}
+
+function sendEmail(email,nome,num,items,total,pay){
+  let list='';
+  items.forEach(c=>{list+=`  • ${c.name} (${c.size}) x${c.qty} — ${(c.price*c.qty).toFixed(2).replace('.',',')} €%0D%0A`});
+  const s=`GoloStore — Confirmação de Encomenda #${num}`;
+  const b=`Olá ${nome},%0D%0A%0D%0A`+
+    `A sua encomenda #${num} foi registada com sucesso e está em processamento.%0D%0A%0D%0A`+
+    `📦 DETALHES:%0D%0A──────────────────────────%0D%0A${list}──────────────────────────%0D%0A`+
+    `💰 Total: ${total.toFixed(2).replace('.',',')} €%0D%0A💳 Pagamento: ${pay}%0D%0A%0D%0A`+
+    `Receberá notificações com o estado da encomenda.%0D%0A%0D%0A`+
+    `Obrigado por comprar na GoloStore! ⚽%0D%0A%0D%0A---%0D%0AGoloStore — A sua loja de camisolas de futebol%0D%0Ageral@golostore.pt | +351 800 123 456`;
+  window.open(`mailto:${email}?subject=${encodeURIComponent(s)}&body=${b}`,'_blank');
+}
+
+function notifyStore(nome,contacto,email,morada,cp,localidade,num,items,total,pay){
+  let list='';
+  items.forEach(c=>{list+=`  • ${c.name} (${c.size}) x${c.qty} — ${(c.price*c.qty).toFixed(2).replace('.',',')} €%0D%0A`});
+  const s=`NOVA ENCOMENDA #${num} — GoloStore`;
+  const b=`🆕 NOVA ENCOMENDA #${num}%0D%0A${'═'.repeat(40)}%0D%0A%0D%0A`+
+    `👤 CLIENTE:%0D%0A  Nome: ${nome}%0D%0A  Contacto: ${contacto}%0D%0A  E-mail: ${email}%0D%0A  Morada: ${morada}%0D%0A  C.P.: ${cp}%0D%0A  Localidade: ${localidade}%0D%0A%0D%0A`+
+    `📦 PRODUTOS:%0D%0A${list}%0D%0A`+
+    `💰 TOTAL: ${total.toFixed(2).replace('.',',')} €%0D%0A💳 PAGAMENTO: ${pay}%0D%0A%0D%0A`+
+    `📅 ${new Date().toLocaleDateString('pt-PT')} ${new Date().toLocaleTimeString('pt-PT')}%0D%0A${'═'.repeat(40)}`;
+  window.open(`mailto:geral@golostore.pt?subject=${encodeURIComponent(s)}&body=${b}`,'_blank');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._timeout);
+  t._timeout=setTimeout(()=>t.classList.remove('show'),4000);
+}
+
+checkServer();
+setInterval(checkServer,15000);
+renderProducts();
+</script>
+</body>
+</html>
